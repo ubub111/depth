@@ -57,14 +57,18 @@ let smoothP = scrollP;
 const canvas = document.getElementById('scene');
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
+  // the context is asked for first: three.js would otherwise print an error into the console
+  const context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, stencil: false, powerPreference: 'high-performance' });
+  if (context) renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, alpha: false, stencil: false });
 } catch {
-  renderer = null; // no WebGL2: the page stays a readable log of the dive
+  renderer = null;
 }
 
 if (!renderer) {
+  // no WebGL2: the page stays a readable log of the dive
   document.documentElement.classList.add('no-webgl');
   canvas.remove();
+  document.querySelector('.intro-lead').textContent = 'В этом браузере нет WebGL2, поэтому погружение показано журналом станций: все 22 остановки с фактами — от поверхности до дна.';
   setInterval(() => audio.update(0, performance.now() / 1000), 500);
 } else {
   start();
